@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>안동소방서 HQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white p-8">
+    <h1 class="text-3xl font-black text-red-600 mb-8 italic">ADMIN COMMAND CENTER</h1>
+    <div class="grid grid-cols-12 gap-10">
+        <div class="col-span-4 bg-slate-900 p-6 rounded-3xl border border-slate-800 space-y-4">
+            <h2 class="text-xl font-bold">신규 사원 등록</h2>
+            <input id="u-name" type="text" placeholder="이름" class="w-full bg-slate-800 p-4 rounded-2xl outline-none">
+            <input id="u-id" type="text" placeholder="사번" class="w-full bg-slate-800 p-4 rounded-2xl outline-none">
+            <input id="u-pw" type="password" placeholder="비밀번호" class="w-full bg-slate-800 p-4 rounded-2xl outline-none">
+            <select id="u-dept" class="w-full bg-slate-800 p-4 rounded-2xl outline-none">
+                <option value="상황실">상황실 (관리권한)</option>
+                <option value="진압대">진압대</option><option value="구조대">구조대</option><option value="구급대">구급대</option>
+            </select>
+            <button onclick="addUser()" class="w-full bg-red-600 py-4 rounded-2xl font-black text-lg">사원 등록하기</button>
+            <button onclick="localStorage.clear(); location.reload();" class="w-full border border-slate-700 py-2 rounded-xl text-xs text-slate-500">시스템 전체 초기화</button>
+        </div>
+        <div class="col-span-8 bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-black text-slate-500 text-[10px] uppercase"><tr><th class="p-4">이름</th><th class="p-4">사번</th><th class="p-4">부서</th><th class="p-4">관리</th></tr></thead>
+                <tbody id="user-list"></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        function addUser() {
+            const name = document.getElementById('u-name').value.trim();
+            const id = document.getElementById('u-id').value.trim();
+            const pw = document.getElementById('u-pw').value.trim();
+            const dept = document.getElementById('u-dept').value;
+            if(!name || !id || !pw) return alert("빈칸을 채우세요.");
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            users.push({ name, id, pw, dept });
+            localStorage.setItem('users', JSON.stringify(users));
+            location.reload();
+        }
+        function render() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            document.getElementById('user-list').innerHTML = users.map(u => `<tr class="border-b border-slate-800"><td class="p-4 font-bold">${u.name}</td><td class="p-4 font-mono text-red-500">${u.id}</td><td class="p-4 text-xs">${u.dept}</td><td class="p-4"><button onclick="del('${u.id}')" class="text-slate-600 hover:text-red-500">삭제</button></td></tr>`).join('');
+        }
+        function del(id) {
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            localStorage.setItem('users', JSON.stringify(users.filter(u => String(u.id) !== String(id))));
+            render();
+        }
+        render();
+    </script>
+</body>
+</html>
